@@ -2,7 +2,6 @@ package api;
 
 import java.io.IOException;
 import java.net.URI;
-import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -45,9 +44,9 @@ public class UsuarioApiClient {
         if (usuarioWindows == null || usuarioWindows.isBlank()) {
             throw new IncidenteApiException("No se pudo identificar el usuario de Windows.");
         }
-        String consulta = URLEncoder.encode(usuarioWindows.trim(), StandardCharsets.UTF_8);
+
         HttpRequest request = HttpRequest.newBuilder(
-                        URI.create(urlBase + "/api/usuarios/actual?usuarioWindows=" + consulta)
+                        URI.create(urlBase + "/api/usuarios/actual")
                 )
                 .timeout(TIMEOUT)
                 .header("Accept", "application/json")

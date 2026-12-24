@@ -188,6 +188,14 @@ public class FirmanteRepository {
         return cantidad == null ? 0 : cantidad;
     }
 
+    void bloquearPadron() {
+        jdbcTemplate.execute("LOCK TABLE firmantes IN SHARE ROW EXCLUSIVE MODE");
+    }
+
+    void bloquearSeleccion(int incidenteId) {
+        jdbcTemplate.queryForObject("SELECT id FROM incidentes WHERE id = ? FOR UPDATE", Integer.class, incidenteId);
+    }
+
     public boolean incidenteExiste(int incidenteId) {
         Long cantidad = jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM incidentes WHERE id = ?",

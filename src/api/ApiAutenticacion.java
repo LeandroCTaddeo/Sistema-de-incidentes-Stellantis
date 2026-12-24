@@ -41,17 +41,21 @@ final class ApiAutenticacion {
     }
 
     static void validarTransporte(String urlBase, String credencial) {
-        if (!esBearer(credencial)) return;
+        valorCabecera(credencial);
         URI uri;
         try {
             uri = URI.create(urlBase);
         } catch (IllegalArgumentException e) {
             throw new IncidenteApiException("INCIDENTES_API_URL no es una URL válida.", e);
         }
-        if (!"https".equalsIgnoreCase(uri.getScheme())) {
-            throw new IncidenteApiException(
-                    "La autenticación corporativa requiere una URL HTTPS."
-            );
+        String host = uri.getHost();
+        if (host == null || uri.getUserInfo() != null || uri.getQuery() != null || uri.getFragment() != null) {
+            throw new IncidenteApiException("Revise el servidor configurado en INCIDENTES_API_URL.");
+        }
+        if ("https".equalsIgnoreCase(uri.getScheme())) return;
+        boolean local = "localhost".equalsIgnoreCase(host) || "127.0.0.1".equals(host) || "[::1]".equals(host);
+        if (!local || esBearer(credencial) || !"http".equalsIgnoreCase(uri.getScheme())) {
+            throw new IncidenteApiException("Use HTTPS. HTTP sólo se admite con clave de desarrollo local.");
         }
     }
 }

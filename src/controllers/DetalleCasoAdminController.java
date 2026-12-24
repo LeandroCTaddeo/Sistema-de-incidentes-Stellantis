@@ -259,7 +259,7 @@ public class DetalleCasoAdminController {
             stage.show();
 
         } catch (Exception e) {
-            e.printStackTrace();
+            System.getLogger("interfaz").log(System.Logger.Level.WARNING, "Operación fallida");
             mostrarError("No se pudo abrir el boletín original.");
         }
     }
@@ -297,7 +297,7 @@ public class DetalleCasoAdminController {
             }
 
         } catch (Exception e) {
-            e.printStackTrace();
+            System.getLogger("interfaz").log(System.Logger.Level.WARNING, "Operación fallida");
             mostrarError("No se pudo abrir el formulario del boletín.");
         }
     }
@@ -315,7 +315,7 @@ public class DetalleCasoAdminController {
             }
 
         } catch (Exception e) {
-            e.printStackTrace();
+            System.getLogger("interfaz").log(System.Logger.Level.WARNING, "Operación fallida");
 			String detalle = e.getMessage() == null || e.getMessage().isBlank()
 					? ""
 					: "\n\nDetalle: " + e.getMessage();

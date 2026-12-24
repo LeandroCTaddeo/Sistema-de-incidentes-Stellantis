@@ -51,7 +51,13 @@ public class AlmacenamientoImagenEscrituraService {
         validarDentroDeRaiz(destino);
 
         try {
-            Files.createDirectories(carpeta);
+            Files.createDirectories(raiz);
+            Path real = raiz.toRealPath();
+            for (Path segmento : raiz.relativize(carpeta)) {
+                real = real.resolve(segmento);
+                if (!Files.exists(real, java.nio.file.LinkOption.NOFOLLOW_LINKS)) Files.createDirectory(real);
+                if (!real.equals(real.toRealPath())) throw new IOException("Ruta no permitida");
+            }
             try (var entrada = imagen.getInputStream()) {
                 Files.copy(entrada, destino);
             }
@@ -82,7 +88,7 @@ public class AlmacenamientoImagenEscrituraService {
 
     private String detectarYValidarFormato(MultipartFile imagen) {
         try (var entrada = imagen.getInputStream();
-             ImageInputStream datos = ImageIO.createImageInputStream(entrada)) {
+             ImageInputStream datos = new javax.imageio.stream.MemoryCacheImageInputStream(entrada)) {
             if (datos == null) {
                 throw new IllegalArgumentException("El archivo adjunto no es una imagen válida.");
             }
@@ -106,12 +112,13 @@ public class AlmacenamientoImagenEscrituraService {
 
                 int ancho = lector.getWidth(0);
                 int alto = lector.getHeight(0);
-                if (ancho <= 0 || alto <= 0
+                if (ancho <= 0 || alto <= 0 || (long) ancho * alto > 25000000L
                         || ancho > maximaDimension || alto > maximaDimension) {
                     throw new IllegalArgumentException(
                             "Las dimensiones de una imagen no están permitidas."
                     );
                 }
+                lector.read(0).flush();
                 return extension;
             } finally {
                 lector.dispose();

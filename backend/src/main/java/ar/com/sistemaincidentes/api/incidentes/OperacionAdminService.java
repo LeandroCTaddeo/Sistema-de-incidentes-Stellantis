@@ -47,17 +47,7 @@ public class OperacionAdminService {
             int incidenteId,
             ResolucionIncidenteRequest solicitud
     ) {
-        validarId(incidenteId, "incidente");
-        validarAdministrador(solicitud.administradorId());
-
-        String estado = repository.obtenerEstadoIncidente(incidenteId);
-        if (estado == null) {
-            throw new RecursoNoEncontradoException("No se encontró el incidente solicitado.");
-        }
-        if ("RESUELTO".equalsIgnoreCase(estado)) {
-            throw new ConflictoOperacionException("El expediente ya se encuentra resuelto.");
-        }
-        validarResponsable(incidenteId, solicitud.administradorId());
+        validarOperacion(incidenteId, solicitud.administradorId());
         if (!repository.resolverIncidente(incidenteId, solicitud.administradorId())) {
             throw new ConflictoOperacionException(
                     "El expediente cambió de estado mientras se intentaba resolver."
@@ -71,9 +61,7 @@ public class OperacionAdminService {
             int incidenteId,
             AsignacionIncidenteRequest solicitud
     ) {
-        validarId(incidenteId, "incidente");
-        validarAdministrador(solicitud.administradorId());
-        validarPendienteExistente(incidenteId);
+        validarPendiente(incidenteId, solicitud.administradorId());
         if (!repository.tomarIncidente(incidenteId, solicitud.administradorId())) {
             throw new ConflictoOperacionException(
                     "El caso ya fue tomado por otro administrador. Actualice la bandeja."
@@ -91,10 +79,7 @@ public class OperacionAdminService {
             int incidenteId,
             AsignacionIncidenteRequest solicitud
     ) {
-        validarId(incidenteId, "incidente");
-        validarAdministrador(solicitud.administradorId());
-        validarPendienteExistente(incidenteId);
-        validarResponsable(incidenteId, solicitud.administradorId());
+        validarOperacion(incidenteId, solicitud.administradorId());
         if (!repository.liberarIncidente(incidenteId, solicitud.administradorId())) {
             throw new ConflictoOperacionException(
                     "El responsable del caso cambió mientras se intentaba liberarlo."
@@ -108,37 +93,16 @@ public class OperacionAdminService {
     }
 
     private void validarOperacion(int incidenteId, int administradorId) {
+        validarPendiente(incidenteId, administradorId).exigirResponsable(administradorId);
+    }
+
+    private EstadoCaso validarPendiente(int incidenteId, int administradorId) {
         validarId(incidenteId, "incidente");
         validarAdministrador(administradorId);
-        String estado = repository.obtenerEstadoIncidente(incidenteId);
-        if (estado == null) {
-            throw new RecursoNoEncontradoException("No se encontró el incidente solicitado.");
-        }
-        if ("RESUELTO".equalsIgnoreCase(estado)) {
-            throw new ConflictoOperacionException(
-                    "No se pueden modificar boletines de un expediente resuelto."
-            );
-        }
-        validarResponsable(incidenteId, administradorId);
-    }
-
-    private void validarPendienteExistente(int incidenteId) {
-        String estado = repository.obtenerEstadoIncidente(incidenteId);
-        if (estado == null) {
-            throw new RecursoNoEncontradoException("No se encontró el incidente solicitado.");
-        }
-        if ("RESUELTO".equalsIgnoreCase(estado)) {
-            throw new ConflictoOperacionException("El expediente ya se encuentra resuelto.");
-        }
-    }
-
-    private void validarResponsable(int incidenteId, int administradorId) {
-        Integer responsable = repository.obtenerResponsable(incidenteId);
-        if (responsable == null || responsable != administradorId) {
-            throw new ConflictoOperacionException(
-                    "Sólo el administrador responsable puede modificar o resolver este caso."
-            );
-        }
+        EstadoCaso caso = repository.bloquearCaso(incidenteId)
+                .orElseThrow(() -> new RecursoNoEncontradoException("No se encontró el incidente solicitado."));
+        caso.exigirPendiente();
+        return caso;
     }
 
     private void validarAdministrador(int administradorId) {

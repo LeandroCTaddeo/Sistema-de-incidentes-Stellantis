@@ -61,7 +61,7 @@ public class ApiKeyAuthenticationFilter extends OncePerRequestFilter {
     }
 
     static String normalizarRol(String valor) {
-        String rolNormalizado = valorOAlternativa(valor, "ADMIN").toUpperCase();
+        String rolNormalizado = valorOAlternativa(valor, "EMPLOYEE").toUpperCase(java.util.Locale.ROOT);
         return rolNormalizado.startsWith("ROLE_")
                 ? rolNormalizado.substring("ROLE_".length())
                 : rolNormalizado;

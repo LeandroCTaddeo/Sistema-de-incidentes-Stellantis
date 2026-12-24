@@ -17,7 +17,7 @@ public class IncidenteEscrituraRepository {
 
     public boolean existeUsuario(int usuarioId) {
         Boolean existe = jdbcTemplate.queryForObject(
-                "SELECT EXISTS (SELECT 1 FROM usuarios WHERE id = ?)",
+                "SELECT EXISTS (SELECT 1 FROM usuarios WHERE id = ? AND activo = TRUE)",
                 Boolean.class,
                 usuarioId
         );

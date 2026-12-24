@@ -2,6 +2,10 @@
 
 Aplicación de escritorio interna para registrar, investigar y cerrar incidentes. Reemplaza el envío por correo del boletín de ocurrencia y conserva en un mismo expediente el boletín original, los boletines internos y las imágenes adjuntas.
 
+## Cómo se sigue un caso
+
+Cuando un empleado informa una caída de material, el boletín entra en la bandeja de pendientes. Un responsable toma el caso y registra la investigación en boletines internos. El expediente reúne el informe original y las evidencias para que el equipo pueda reconstruir lo ocurrido al cerrar el caso.
+
 ## Funcionalidades principales
 
 - Formulario de boletín de ocurrencia para empleados.
@@ -18,9 +22,14 @@ Aplicación de escritorio interna para registrar, investigar y cerrar incidentes
 
 La interfaz continúa siendo una aplicación de escritorio JavaFX. El acceso a los datos y al almacenamiento se realiza exclusivamente mediante el backend:
 
-```text
-JavaFX -> HTTP/API -> PostgreSQL
-                  -> almacenamiento central de imágenes
+```mermaid
+flowchart LR
+    A[Empleado] -->|Carga el boletín| B[Cliente JavaFX]
+    C[Responsable] -->|Investiga y cierra| B
+    B -->|HTTPS en producción| D[API Spring Boot]
+    D --> E[(PostgreSQL)]
+    D --> F[Imágenes del expediente]
+    B --> G[Informe PDF]
 ```
 
 JavaFX no contiene el driver de PostgreSQL, no abre conexiones JDBC y no necesita conocer las credenciales de la base de datos. Esta separación permite desplegar el backend en un servidor interno sin modificar las vistas ni el diseño de los boletines.
@@ -65,7 +74,7 @@ La aplicación de escritorio utiliza estas variables de entorno:
 | `API_HOST` | No | Interfaz de escucha. En desarrollo usa `127.0.0.1`. |
 | `API_PORT` | No | Puerto HTTP. Por defecto: `8080`. |
 | `API_INTERNAL_TOKEN` | Sí | Token interno exigido por los endpoints protegidos. No debe guardarse en Git. |
-| `API_INTERNAL_USER` | No | Identidad técnica asociada al token. |
+| `API_INTERNAL_USER` | Sí, local | Cuenta activa de usuarios.usuario_windows. El rol de la base debe corresponder a API_INTERNAL_ROLE. |
 | `API_INTERNAL_ROLE` | No | Rol técnico asociado al token: `EMPLOYEE` o `ADMIN`. |
 | `INCIDENTES_FILES_PATH` | No | Carpeta administrada por el backend para las imágenes. |
 | `INCIDENTES_ALLOW_LEGACY_ABSOLUTE_PATHS` | No | Compatibilidad temporal con rutas absolutas antiguas. El valor predeterminado es `false`. |
@@ -167,3 +176,19 @@ Los firmantes se administran desde la opción **Firmantes** de la vista de admin
 El token compartido queda limitado al perfil local de desarrollo. El perfil `corporate` exige HTTPS y Corporate ID/SSO mediante OIDC, toma la identidad desde el token firmado e ignora cualquier nombre de usuario enviado como parámetro por el cliente.
 
 La obtención interactiva del access token en JavaFX (inicio de sesión mediante navegador y PKCE) requiere que el equipo de Identidad entregue el issuer, client ID, audience, claims y URI de redirección autorizada. Hasta contar con esos datos, el cliente ya admite un access token mediante `INCIDENTES_ACCESS_TOKEN`, pero no inventa ni almacena credenciales corporativas.
+
+## Verificación de esta revisión
+
+Desde la raíz, con JDK 21 y Maven, ejecutá `mvn test` para compilar el cliente y `mvn -f backend/pom.xml test` para la suite de la API.
+La prueba adicional del transporte no usa red. En PowerShell ejecutá
+
+```powershell
+javac -d target/transporte src/api/ApiAutenticacion.java src/api/IncidenteApiException.java verificacion/TransporteTest.java
+java -cp target/transporte api.TransporteTest
+```
+
+La clave de desarrollo por HTTP sólo se admite con localhost, 127.0.0.1 o [::1]. El acceso remoto y los tokens corporativos requieren HTTPS.
+Las operaciones de administración mantienen el bloqueo del incidente hasta completar la transacción.
+Antes del despliegue, verificar con el rol PostgreSQL real los permisos de bloqueo sobre usuarios y firmantes y medir la espera en horas de uso.
+
+Ver [configuración segura y mantenimiento](SECURITY.md).

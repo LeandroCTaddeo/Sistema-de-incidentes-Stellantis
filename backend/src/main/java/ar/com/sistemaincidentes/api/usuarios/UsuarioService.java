@@ -43,6 +43,7 @@ public class UsuarioService {
     @Transactional
     public UsuarioAdministracionResponse crear(UsuarioGuardarRequest request) {
         DatosValidados datos = validarDatos(request);
+        repository.bloquearCambiosDeUsuarios();
         validarUsuarioWindowsDisponible(datos.usuarioWindows(), null);
         return repository.crear(
                 datos.nombre(),
@@ -54,6 +55,7 @@ public class UsuarioService {
 
     @Transactional
     public UsuarioAdministracionResponse actualizar(int id, UsuarioGuardarRequest request) {
+        repository.bloquearCambiosDeUsuarios();
         UsuarioAdministracionResponse actual = obtenerAdministrable(id);
         DatosValidados datos = validarDatos(request);
         validarUsuarioWindowsDisponible(datos.usuarioWindows(), id);
@@ -76,6 +78,7 @@ public class UsuarioService {
         if (request == null || request.activo() == null) {
             throw new IllegalArgumentException("Debe indicar el estado del usuario.");
         }
+        repository.bloquearCambiosDeUsuarios();
         UsuarioAdministracionResponse actual = obtenerAdministrable(id);
         validarConservaAdministrador(actual, actual.rol(), request.activo());
 

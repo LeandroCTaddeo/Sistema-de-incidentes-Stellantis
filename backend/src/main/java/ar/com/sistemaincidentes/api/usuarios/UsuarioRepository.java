@@ -24,6 +24,11 @@ public class UsuarioRepository {
 
     private final JdbcTemplate jdbcTemplate;
 
+    // Serializa cambios del padrón, incluidos dos intentos de desactivar al último administrador.
+    void bloquearCambiosDeUsuarios() {
+        jdbcTemplate.execute("LOCK TABLE usuarios IN SHARE ROW EXCLUSIVE MODE");
+    }
+
     public UsuarioRepository(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }

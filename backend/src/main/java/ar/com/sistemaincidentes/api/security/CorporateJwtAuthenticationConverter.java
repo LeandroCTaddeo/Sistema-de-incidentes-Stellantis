@@ -35,7 +35,10 @@ final class CorporateJwtAuthenticationConverter
     public AbstractAuthenticationToken convert(Jwt jwt) {
         String usuario = jwt.getClaimAsString(usernameClaim);
         if (usuario == null || usuario.isBlank()) {
-            usuario = jwt.getSubject();
+            return new JwtAuthenticationToken(jwt, List.of(), "");
+        }
+        if (jwt.getExpiresAt() == null || adminRole.equalsIgnoreCase(employeeRole)) {
+            return new JwtAuthenticationToken(jwt, List.of(), "");
         }
 
         List<GrantedAuthority> autoridades = new ArrayList<>();

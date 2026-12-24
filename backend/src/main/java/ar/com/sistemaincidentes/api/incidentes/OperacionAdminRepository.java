@@ -27,23 +27,13 @@ public class OperacionAdminRepository {
         return Boolean.TRUE.equals(existe);
     }
 
-    public String obtenerEstadoIncidente(int incidenteId) {
+    /** El bloqueo dura hasta el final de la operación administrativa. */
+    public Optional<EstadoCaso> bloquearCaso(int incidenteId) {
         return jdbcTemplate.query(
-                "SELECT estado FROM incidentes WHERE id = ?",
-                (rs, fila) -> rs.getString("estado"),
+                "SELECT estado, asignado_a FROM incidentes WHERE id = ? FOR UPDATE",
+                (rs, fila) -> new EstadoCaso(rs.getString("estado"), rs.getObject("asignado_a", Integer.class)),
                 incidenteId
-        ).stream().findFirst().orElse(null);
-    }
-
-    public Integer obtenerResponsable(int incidenteId) {
-        return jdbcTemplate.query(
-                "SELECT asignado_a FROM incidentes WHERE id = ?",
-                (rs, fila) -> {
-                    int valor = rs.getInt("asignado_a");
-                    return rs.wasNull() ? null : valor;
-                },
-                incidenteId
-        ).stream().findFirst().orElse(null);
+        ).stream().findFirst();
     }
 
     public boolean tomarIncidente(int incidenteId, int administradorId) {

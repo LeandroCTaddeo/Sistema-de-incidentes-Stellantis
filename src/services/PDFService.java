@@ -60,7 +60,9 @@ public class PDFService {
         if (firmas == null) return false;
 
 		Path destino = archivo.toPath().toAbsolutePath();
-		Path carpetaDestino = destino.getParent();
+		if (Files.isSymbolicLink(destino) || !destino.getFileName().toString().toLowerCase(java.util.Locale.ROOT).endsWith(".pdf"))
+            throw new IllegalArgumentException("Elegí un destino PDF válido.");
+        Path carpetaDestino = destino.getParent();
 		Path temporal = Files.createTempFile(carpetaDestino, ".expediente-", ".tmp");
 		boolean completado = false;
 
