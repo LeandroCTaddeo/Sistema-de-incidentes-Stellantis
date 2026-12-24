@@ -296,7 +296,7 @@ public class AdministradorController {
             stage.setMaximized(true);
             stage.show();
         } catch (Exception e) {
-            e.printStackTrace();
+            System.getLogger("interfaz").log(System.Logger.Level.WARNING, "Operación fallida");
             mostrarError("No se pudo abrir la sección de reportes.");
         }
     }
@@ -312,7 +312,7 @@ public class AdministradorController {
             stage.setMaximized(true);
             stage.show();
         } catch (Exception e) {
-            e.printStackTrace();
+            System.getLogger("interfaz").log(System.Logger.Level.WARNING, "Operación fallida");
             mostrarError("No se pudo abrir la gestión de administradores.");
         }
     }
@@ -328,7 +328,7 @@ public class AdministradorController {
             stage.setMaximized(true);
             stage.show();
         } catch (Exception e) {
-            e.printStackTrace();
+            System.getLogger("interfaz").log(System.Logger.Level.WARNING, "Operación fallida");
             mostrarError("No se pudo abrir la gestión de firmantes.");
         }
     }
@@ -373,7 +373,7 @@ public class AdministradorController {
         }
         actualizarAcciones();
     }
-    
+
     private void abrirDetalleCaso(Incidente incidente) {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/DetalleCasoAdmin.fxml"));
@@ -399,7 +399,7 @@ public class AdministradorController {
             stage.show();
 
         } catch (Exception e) {
-            e.printStackTrace();
+            System.getLogger("interfaz").log(System.Logger.Level.WARNING, "Operación fallida");
             mostrarError("No se pudo abrir el detalle del caso.");
         }
     }

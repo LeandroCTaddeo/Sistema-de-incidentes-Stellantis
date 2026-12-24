@@ -21,8 +21,7 @@ class OperacionAdminServiceTest {
         OperacionAdminRepository repository = mock(OperacionAdminRepository.class);
         OperacionAdminService service = new OperacionAdminService(repository);
         when(repository.existeAdministrador(2)).thenReturn(true);
-        when(repository.obtenerEstadoIncidente(5)).thenReturn("PENDIENTE");
-        when(repository.obtenerResponsable(5)).thenReturn(2);
+        when(repository.bloquearCaso(5)).thenReturn(java.util.Optional.of(new EstadoCaso("PENDIENTE", 2)));
         when(repository.insertarBoletin(5, solicitud())).thenReturn(18);
 
         BoletinAdminGuardadoResponse response = service.crearBoletin(5, solicitud());
@@ -35,8 +34,7 @@ class OperacionAdminServiceTest {
         OperacionAdminRepository repository = mock(OperacionAdminRepository.class);
         OperacionAdminService service = new OperacionAdminService(repository);
         when(repository.existeAdministrador(2)).thenReturn(true);
-        when(repository.obtenerEstadoIncidente(5)).thenReturn("PENDIENTE");
-        when(repository.obtenerResponsable(5)).thenReturn(2);
+        when(repository.bloquearCaso(5)).thenReturn(java.util.Optional.of(new EstadoCaso("PENDIENTE", 2)));
         when(repository.actualizarBoletin(5, 18, solicitud())).thenReturn(true);
 
         BoletinAdminGuardadoResponse response =
@@ -50,7 +48,7 @@ class OperacionAdminServiceTest {
         OperacionAdminRepository repository = mock(OperacionAdminRepository.class);
         OperacionAdminService service = new OperacionAdminService(repository);
         when(repository.existeAdministrador(2)).thenReturn(true);
-        when(repository.obtenerEstadoIncidente(5)).thenReturn("RESUELTO");
+        when(repository.bloquearCaso(5)).thenReturn(java.util.Optional.of(new EstadoCaso("RESUELTO", null)));
 
         assertThatThrownBy(() -> service.crearBoletin(5, solicitud()))
                 .isInstanceOf(ConflictoOperacionException.class)
@@ -63,8 +61,7 @@ class OperacionAdminServiceTest {
         OperacionAdminRepository repository = mock(OperacionAdminRepository.class);
         OperacionAdminService service = new OperacionAdminService(repository);
         when(repository.existeAdministrador(2)).thenReturn(true);
-        when(repository.obtenerEstadoIncidente(5)).thenReturn("PENDIENTE");
-        when(repository.obtenerResponsable(5)).thenReturn(2);
+        when(repository.bloquearCaso(5)).thenReturn(java.util.Optional.of(new EstadoCaso("PENDIENTE", 2)));
         when(repository.resolverIncidente(5, 2)).thenReturn(true);
 
         IncidenteResueltoResponse response =
@@ -79,7 +76,7 @@ class OperacionAdminServiceTest {
         OperacionAdminRepository repository = mock(OperacionAdminRepository.class);
         OperacionAdminService service = new OperacionAdminService(repository);
         when(repository.existeAdministrador(2)).thenReturn(true);
-        when(repository.obtenerEstadoIncidente(99)).thenReturn(null);
+        when(repository.bloquearCaso(99)).thenReturn(java.util.Optional.empty());
 
         assertThatThrownBy(() -> service.resolver(99, new ResolucionIncidenteRequest(2)))
                 .isInstanceOf(RecursoNoEncontradoException.class);
@@ -90,7 +87,7 @@ class OperacionAdminServiceTest {
         OperacionAdminRepository repository = mock(OperacionAdminRepository.class);
         OperacionAdminService service = new OperacionAdminService(repository);
         when(repository.existeAdministrador(2)).thenReturn(true);
-        when(repository.obtenerEstadoIncidente(5)).thenReturn("PENDIENTE");
+        when(repository.bloquearCaso(5)).thenReturn(java.util.Optional.of(new EstadoCaso("PENDIENTE", null)));
         when(repository.tomarIncidente(5, 2)).thenReturn(true);
         when(repository.obtenerAsignacion(5)).thenReturn(java.util.Optional.of(
                 new AsignacionIncidenteResponse(5, 2, "Ana Admin", null)
@@ -109,8 +106,7 @@ class OperacionAdminServiceTest {
         OperacionAdminRepository repository = mock(OperacionAdminRepository.class);
         OperacionAdminService service = new OperacionAdminService(repository);
         when(repository.existeAdministrador(2)).thenReturn(true);
-        when(repository.obtenerEstadoIncidente(5)).thenReturn("PENDIENTE");
-        when(repository.obtenerResponsable(5)).thenReturn(3);
+        when(repository.bloquearCaso(5)).thenReturn(java.util.Optional.of(new EstadoCaso("PENDIENTE", 3)));
 
         assertThatThrownBy(() -> service.resolver(5, new ResolucionIncidenteRequest(2)))
                 .isInstanceOf(ConflictoOperacionException.class)
@@ -135,5 +131,16 @@ class OperacionAdminServiceTest {
                 "Historial",
                 PrioridadIncidente.MEDIA
         );
+    }
+
+    @Test
+    void noEscribeBoletinesSinResponsable() {
+        var repository = mock(OperacionAdminRepository.class);
+        when(repository.existeAdministrador(2)).thenReturn(true);
+        when(repository.bloquearCaso(5)).thenReturn(java.util.Optional.of(new EstadoCaso("PENDIENTE", null)));
+        var service = new OperacionAdminService(repository);
+        assertThatThrownBy(() -> service.crearBoletin(5, solicitud()))
+                .isInstanceOf(ConflictoOperacionException.class);
+        verify(repository, never()).insertarBoletin(5, solicitud());
     }
 }

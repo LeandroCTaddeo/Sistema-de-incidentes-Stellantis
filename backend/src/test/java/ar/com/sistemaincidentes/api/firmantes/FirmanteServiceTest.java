@@ -67,6 +67,7 @@ class FirmanteServiceTest {
         assertThat(resultado).extracting(FirmaExpedienteResponse::firmanteId)
                 .containsExactly(1, 3);
         verify(guard).validarUsuarioSolicitado(4);
+        verify(repository).bloquearSeleccion(9);
         verify(repository).guardarSeleccion(9, 4, List.of(guillermo, lopez));
     }
 

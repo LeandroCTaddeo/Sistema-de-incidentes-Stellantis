@@ -93,11 +93,12 @@ public class AlmacenamientoImagenApiService {
                 }
             }
 
-            if (!Files.isRegularFile(resuelta)) {
+            resuelta = resuelta.toRealPath();
+            if (!resuelta.startsWith(raiz.toRealPath()) || !Files.isRegularFile(resuelta)) {
                 throw new RecursoNoEncontradoException("No se encontró la imagen solicitada.");
             }
             return resuelta;
-        } catch (InvalidPathException e) {
+        } catch (InvalidPathException | IOException e) {
             throw new RecursoNoEncontradoException("La referencia de la imagen no es válida.");
         }
     }

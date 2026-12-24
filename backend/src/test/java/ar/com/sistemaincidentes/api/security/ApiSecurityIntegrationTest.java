@@ -24,13 +24,16 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 @WebMvcTest(controllers = { IncidenteController.class, HealthController.class })
-@Import(SecurityConfig.class)
+@Import({SecurityConfig.class, ControlesApi.class})
 @TestPropertySource(properties = {
         "api.security.token=token-prueba-seguro",
         "api.security.user=admin-test",
         "api.security.role=ADMIN"
 })
 class ApiSecurityIntegrationTest {
+
+    @MockitoBean
+    private ar.com.sistemaincidentes.api.usuarios.UsuarioService usuarios;
 
     @Autowired
     private MockMvc mockMvc;
@@ -71,6 +74,8 @@ class ApiSecurityIntegrationTest {
 
     @Test
     void permiteIncidentesConTokenYRolAdministrador() throws Exception {
+        when(usuarios.obtenerActual("admin-test")).thenReturn(
+                new ar.com.sistemaincidentes.api.usuarios.UsuarioResponse(1, "Prueba", "ADMIN"));
         when(service.listar(isNull(), isNull(), isNull(), isNull())).thenReturn(List.of());
 
         mockMvc.perform(get("/api/incidentes")
@@ -80,5 +85,19 @@ class ApiSecurityIntegrationTest {
                         ))
                 .andExpect(status().isOk())
                 .andExpect(content().json("[]"));
+    }
+
+    @Test void rechazaSesionConRolRevocado() throws Exception {
+        when(usuarios.obtenerActual("admin-test")).thenReturn(
+                new ar.com.sistemaincidentes.api.usuarios.UsuarioResponse(1, "Prueba", "EMPLEADO"));
+        mockMvc.perform(get("/api/incidentes").header("X-API-Key","token-prueba-seguro"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test void rechazaOrigenYPreflight() throws Exception {
+        mockMvc.perform(get("/api/incidentes").header("Origin","https://example.invalid"))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options("/api/incidentes"))
+                .andExpect(status().isForbidden());
     }
 }

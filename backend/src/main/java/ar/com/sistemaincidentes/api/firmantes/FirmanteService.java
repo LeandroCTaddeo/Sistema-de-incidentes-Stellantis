@@ -40,6 +40,7 @@ public class FirmanteService {
     @Transactional
     public FirmanteResponse crear(FirmanteGuardarRequest request) {
         DatosFirmante datos = validar(request);
+        repository.bloquearPadron();
         validarNombreDisponible(datos.nombre(), null);
         if (datos.obligatorio()
                 && repository.contarObligatoriosActivos(PLANTA_ACTUAL, 0) > 0) {
@@ -60,6 +61,7 @@ public class FirmanteService {
 
     @Transactional
     public FirmanteResponse actualizar(int id, FirmanteGuardarRequest request) {
+        repository.bloquearPadron();
         FirmanteResponse actual = obtener(id);
         DatosFirmante datos = validar(request);
         if (datos.obligatorio() != actual.obligatorio()) {
@@ -81,6 +83,7 @@ public class FirmanteService {
         if (request == null || request.activo() == null) {
             throw new IllegalArgumentException("Debe indicar el estado del firmante.");
         }
+        repository.bloquearPadron();
         FirmanteResponse actual = obtener(id);
         if (!request.activo() && actual.activo() && !actual.obligatorio()) {
             long alternativas = repository.contarAlternativasActivas(
@@ -127,6 +130,7 @@ public class FirmanteService {
         }
         authenticatedUserGuard.validarUsuarioSolicitado(request.administradorId());
 
+        repository.bloquearSeleccion(incidenteId);
         List<FirmaExpedienteResponse> existente = repository.obtenerSeleccion(incidenteId);
         if (!existente.isEmpty()) {
             return existente;

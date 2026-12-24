@@ -210,6 +210,10 @@ public class BoletinController {
 		}
 
 		for (File archivo : nuevasImagenes) {
+            if (imagenesSeleccionadas.size() >= 10 || !services.ImagenSegura.valida(archivo.getAbsolutePath())) {
+                mostrarError("Revisá la foto. Se admiten hasta 10 archivos JPEG o PNG locales de 10 MiB y 25 megapíxeles.");
+                continue;
+            }
 			if (!imagenesSeleccionadas.contains(archivo)) {
 				imagenesSeleccionadas.add(archivo);
 				agregarMiniatura(archivo);
@@ -345,7 +349,7 @@ public class BoletinController {
 		imagenesSeleccionadas.clear();
 		contenedorImagenes.getChildren().clear();
 	}
-	
+
 	public void modoLectura() {
 		dpFechaRegistro.setDisable(true);
 		dpFechaEmision.setDisable(true);
@@ -375,7 +379,7 @@ public class BoletinController {
 		alerta.setContentText(mensaje);
 		alerta.showAndWait();
 	}
-	
+
 	public void cargarIncidente(Incidente incidente) {
 
 	    txtTitulo.setText(incidente.getTitulo());
@@ -418,5 +422,5 @@ public class BoletinController {
 	private String valor(String texto) {
 		return texto == null ? "" : texto;
 	}
-	
+
 }

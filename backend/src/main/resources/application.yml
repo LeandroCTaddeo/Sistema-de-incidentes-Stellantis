@@ -1,4 +1,7 @@
 spring:
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
   application:
     name: sistema-incidentes-api
   servlet:
@@ -16,16 +19,21 @@ spring:
       minimum-idle: ${DB_POOL_MIN_IDLE:1}
 
 server:
+  forward-headers-strategy: none
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
   address: ${API_HOST:127.0.0.1}
   port: ${API_PORT:8080}
   shutdown: graceful
 
 api:
   security:
-    identity-from-principal: false
+    identity-from-principal: true
     token: ${API_INTERNAL_TOKEN:}
     user: ${API_INTERNAL_USER:desktop-local}
-    role: ${API_INTERNAL_ROLE:ADMIN}
+    role: ${API_INTERNAL_ROLE:EMPLOYEE}
   storage:
     root: ${INCIDENTES_FILES_PATH:${user.home}/SistemaIncidentes/imagenes}
     allow-legacy-absolute-paths: ${INCIDENTES_ALLOW_LEGACY_ABSOLUTE_PATHS:false}

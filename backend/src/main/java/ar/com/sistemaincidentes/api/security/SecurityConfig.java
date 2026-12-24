@@ -27,7 +27,7 @@ public class SecurityConfig {
     ApiKeyAuthenticationFilter apiKeyAuthenticationFilter(
             @Value("${api.security.token:}") String token,
             @Value("${api.security.user:desktop-local}") String usuario,
-            @Value("${api.security.role:ADMIN}") String rol
+            @Value("${api.security.role:EMPLOYEE}") String rol
     ) {
         return new ApiKeyAuthenticationFilter(token, usuario, rol);
     }

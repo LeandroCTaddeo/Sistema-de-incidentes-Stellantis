@@ -35,7 +35,7 @@ class UsuarioControllerTest {
 
     @Test
     void devuelveUsuarioActualAlAdministrador() throws Exception {
-        when(service.obtenerActual("leand"))
+        when(service.obtenerActual("admin-test"))
                 .thenReturn(new UsuarioResponse(2, "Nombre Apellido", "ADMIN"));
 
         mockMvc.perform(get("/api/usuarios/actual")
@@ -51,7 +51,7 @@ class UsuarioControllerTest {
 
     @Test
     void devuelve404CuandoNoEstaRegistrado() throws Exception {
-        when(service.obtenerActual("desconocido")).thenThrow(
+        when(service.obtenerActual("admin-test")).thenThrow(
                 new RecursoNoEncontradoException("Usuario no registrado.")
         );
 

@@ -174,7 +174,7 @@ public class IncidenteApiClient {
         partes.add(texto("\r\n"));
 
         for (File imagen : imagenes == null ? List.<File>of() : imagenes) {
-            if (imagen == null || !Files.isRegularFile(imagen.toPath())) {
+            if (imagen == null || !services.ImagenSegura.valida(imagen.getAbsolutePath())) {
                 throw new IncidenteApiException("No se encontró una de las imágenes seleccionadas.");
             }
 

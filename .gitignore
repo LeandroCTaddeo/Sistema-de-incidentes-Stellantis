@@ -6,16 +6,37 @@ target/
 # Configuración local de Eclipse
 .settings/
 .classpath
-
 # Documentos generados
 Expediente_*.pdf
 *.log
-
 # Configuración y credenciales locales
 .env
 config-local.properties
 application-local.properties
-
 # Sistema operativo
 Thumbs.db
 .DS_Store
+# Seguridad y datos de ejecución
+.env.*
+!.env.example
+*.p12
+*.pfx
+*.jks
+*.pem
+*.key
+*.dump
+*.bak
+*.tmp
+*.local.json
+*.local.json.*
+*.encrypted
+*.mv.db
+*.trace.db
+*.pdf
+*.zip
+SECURITY_REPORT.md
+SECURITY_CHECKLIST.md
+node_modules/
+dist/
+CONFIGURACION_EXTERNA.md
+Seguridad privada/

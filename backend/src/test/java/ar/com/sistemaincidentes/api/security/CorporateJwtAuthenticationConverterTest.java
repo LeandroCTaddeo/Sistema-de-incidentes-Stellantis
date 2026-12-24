@@ -52,4 +52,9 @@ class CorporateJwtAuthenticationConverterTest {
                 )
         );
     }
+
+    @Test void sinIdentidadNoConcedeRoles() {
+        var token = jwt("", List.of("INCIDENTES_ADMIN"));
+        assertThat(converter.convert(token).getAuthorities()).isEmpty();
+    }
 }

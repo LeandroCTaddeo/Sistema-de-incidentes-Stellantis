@@ -45,6 +45,15 @@ class ApiSecurityForbiddenIntegrationTest {
     private AuthenticatedUserGuard authenticatedUserGuard;
 
     @Test
+    void empleadoNoAccedeAlExpedienteNiSusAdjuntos() throws Exception {
+        for (String ruta : java.util.List.of("/api/incidentes/25", "/api/incidentes/25/boletines",
+                "/api/incidentes/25/imagenes", "/api/incidentes/25/imagenes/3/contenido", "/api/reportes")) {
+            mockMvc.perform(get(ruta).header(ApiKeyAuthenticationFilter.HEADER_API_KEY, "token-prueba-empleado"))
+                    .andExpect(status().isForbidden());
+        }
+    }
+
+    @Test
     void impideConsultarIncidentesSinRolAdministrador() throws Exception {
         mockMvc.perform(get("/api/incidentes")
                         .header(

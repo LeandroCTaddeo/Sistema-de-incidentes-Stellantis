@@ -34,7 +34,7 @@ class UsuarioEmpleadoControllerTest {
 
     @Test
     void permiteAEmpleadoObtenerSuPerfil() throws Exception {
-        when(service.obtenerActual("operario"))
+        when(service.obtenerActual("empleado-test"))
                 .thenReturn(new UsuarioResponse(7, "Operario Prueba", "EMPLEADO"));
 
         mockMvc.perform(get("/api/usuarios/actual")
